@@ -15617,7 +15617,7 @@ func (self *DrawChannel) CmdBuffer() vectors.Vector[DrawCmd] {
 	}()
 	return func() vectors.Vector[DrawCmd] {
 		result := C.wrap_ImDrawChannel_Get_CmdBuffer(internal.ReinterpretCast[*C.ImDrawChannel](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewDrawCmdFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *DrawCmd { return NewDrawCmdFromC(data) })
 	}()
 }
 
@@ -15927,7 +15927,7 @@ func (self *DrawData) CmdLists() vectors.Vector[DrawList] {
 	}()
 	return func() vectors.Vector[DrawList] {
 		result := C.wrap_ImDrawData_GetCmdLists(internal.ReinterpretCast[*C.ImDrawData](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewDrawListFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *DrawList { return NewDrawListFromC(data) })
 	}()
 }
 
@@ -15984,7 +15984,7 @@ func (self *DrawData) Textures() vectors.Vector[TextureData] {
 	}()
 	return func() vectors.Vector[TextureData] {
 		result := C.wrap_ImDrawData_GetTextures(internal.ReinterpretCast[*C.ImDrawData](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTextureDataFromC(*result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(uintptr(0)), func(data unsafe.Pointer) *TextureData { return NewTextureDataFromC(*(*unsafe.Pointer)(data)) })
 	}()
 }
 
@@ -16000,7 +16000,7 @@ func (self *DrawDataBuilder) Layers() [2]vectors.Vector[DrawList] {
 		for i := range result {
 			result[i] = func() vectors.Vector[DrawList] {
 				result := C.imgui_ImVector_ImDrawListPtrPtr_GetAtIdx(resultMirr, C.int(i))
-				return vectors.NewVectorFromC(result.Size, result.Capacity, NewDrawListFromC(*result.Data))
+				return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(uintptr(0)), func(data unsafe.Pointer) *DrawList { return NewDrawListFromC(*(*unsafe.Pointer)(data)) })
 			}()
 		}
 
@@ -16016,7 +16016,7 @@ func (self *DrawDataBuilder) LayerData1() vectors.Vector[DrawList] {
 	}()
 	return func() vectors.Vector[DrawList] {
 		result := C.wrap_ImDrawDataBuilder_GetLayerData1(internal.ReinterpretCast[*C.ImDrawDataBuilder](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewDrawListFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *DrawList { return NewDrawListFromC(data) })
 	}()
 }
 
@@ -16198,7 +16198,7 @@ func (self *DrawList) CmdBuffer() vectors.Vector[DrawCmd] {
 	}()
 	return func() vectors.Vector[DrawCmd] {
 		result := C.wrap_ImDrawList_GetCmdBuffer(internal.ReinterpretCast[*C.ImDrawList](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewDrawCmdFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *DrawCmd { return NewDrawCmdFromC(data) })
 	}()
 }
 
@@ -16222,7 +16222,7 @@ func (self *DrawList) VtxBuffer() vectors.Vector[DrawVert] {
 	}()
 	return func() vectors.Vector[DrawVert] {
 		result := C.wrap_ImDrawList_GetVtxBuffer(internal.ReinterpretCast[*C.ImDrawList](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewDrawVertFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *DrawVert { return NewDrawVertFromC(data) })
 	}()
 }
 
@@ -16301,7 +16301,7 @@ func (self *DrawList) ClipRectStack() vectors.Vector[Vec4] {
 	}()
 	return func() vectors.Vector[Vec4] {
 		result := C.wrap_ImDrawList_Get_ClipRectStack(internal.ReinterpretCast[*C.ImDrawList](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, (&Vec4{}).FromC(unsafe.Pointer(result.Data)))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Vec4 { return (&Vec4{}).FromC(unsafe.Pointer(data)) })
 	}()
 }
 
@@ -16313,7 +16313,7 @@ func (self *DrawList) TextureStack() vectors.Vector[TextureRef] {
 	}()
 	return func() vectors.Vector[TextureRef] {
 		result := C.wrap_ImDrawList_Get_TextureStack(internal.ReinterpretCast[*C.ImDrawList](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTextureRefFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TextureRef { return NewTextureRefFromC(data) })
 	}()
 }
 
@@ -16578,7 +16578,7 @@ func (self *DrawListSharedData) DrawLists() vectors.Vector[DrawList] {
 	}()
 	return func() vectors.Vector[DrawList] {
 		result := C.wrap_ImDrawListSharedData_GetDrawLists(internal.ReinterpretCast[*C.ImDrawListSharedData](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewDrawListFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *DrawList { return NewDrawListFromC(data) })
 	}()
 }
 
@@ -16689,7 +16689,7 @@ func (self *DrawListSplitter) Channels() vectors.Vector[DrawChannel] {
 	}()
 	return func() vectors.Vector[DrawChannel] {
 		result := C.wrap_ImDrawListSplitter_Get_Channels(internal.ReinterpretCast[*C.ImDrawListSplitter](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewDrawChannelFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *DrawChannel { return NewDrawChannelFromC(data) })
 	}()
 }
 
@@ -16891,7 +16891,7 @@ func (self *Font) Sources() vectors.Vector[FontConfig] {
 	}()
 	return func() vectors.Vector[FontConfig] {
 		result := C.wrap_ImFont_GetSources(internal.ReinterpretCast[*C.ImFont](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewFontConfigFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *FontConfig { return NewFontConfigFromC(data) })
 	}()
 }
 
@@ -17234,7 +17234,7 @@ func (self *FontAtlas) TexList() vectors.Vector[TextureData] {
 	}()
 	return func() vectors.Vector[TextureData] {
 		result := C.wrap_ImFontAtlas_GetTexList(internal.ReinterpretCast[*C.ImFontAtlas](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTextureDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TextureData { return NewTextureDataFromC(data) })
 	}()
 }
 
@@ -17306,7 +17306,7 @@ func (self *FontAtlas) Fonts() vectors.Vector[Font] {
 	}()
 	return func() vectors.Vector[Font] {
 		result := C.wrap_ImFontAtlas_GetFonts(internal.ReinterpretCast[*C.ImFontAtlas](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewFontFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Font { return NewFontFromC(data) })
 	}()
 }
 
@@ -17318,7 +17318,7 @@ func (self *FontAtlas) Sources() vectors.Vector[FontConfig] {
 	}()
 	return func() vectors.Vector[FontConfig] {
 		result := C.wrap_ImFontAtlas_GetSources(internal.ReinterpretCast[*C.ImFontAtlas](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewFontConfigFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *FontConfig { return NewFontConfigFromC(data) })
 	}()
 }
 
@@ -17368,7 +17368,7 @@ func (self *FontAtlas) DrawListSharedDatas() vectors.Vector[DrawListSharedData] 
 	}()
 	return func() vectors.Vector[DrawListSharedData] {
 		result := C.wrap_ImFontAtlas_GetDrawListSharedDatas(internal.ReinterpretCast[*C.ImFontAtlas](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewDrawListSharedDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *DrawListSharedData { return NewDrawListSharedDataFromC(data) })
 	}()
 }
 
@@ -17576,7 +17576,7 @@ func (self *FontAtlasBuilder) Rects() vectors.Vector[TextureRect] {
 	}()
 	return func() vectors.Vector[TextureRect] {
 		result := C.wrap_ImFontAtlasBuilder_GetRects(internal.ReinterpretCast[*C.ImFontAtlasBuilder](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTextureRectFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TextureRect { return NewTextureRectFromC(data) })
 	}()
 }
 
@@ -17588,7 +17588,7 @@ func (self *FontAtlasBuilder) RectsIndex() vectors.Vector[FontAtlasRectEntry] {
 	}()
 	return func() vectors.Vector[FontAtlasRectEntry] {
 		result := C.wrap_ImFontAtlasBuilder_GetRectsIndex(internal.ReinterpretCast[*C.ImFontAtlasBuilder](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewFontAtlasRectEntryFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *FontAtlasRectEntry { return NewFontAtlasRectEntryFromC(data) })
 	}()
 }
 
@@ -18220,7 +18220,7 @@ func (self *FontBaked) Glyphs() vectors.Vector[FontGlyph] {
 	}()
 	return func() vectors.Vector[FontGlyph] {
 		result := C.wrap_ImFontBaked_GetGlyphs(internal.ReinterpretCast[*C.ImFontBaked](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewFontGlyphFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *FontGlyph { return NewFontGlyphFromC(data) })
 	}()
 }
 
@@ -22035,7 +22035,7 @@ func (self *Context) FontAtlases() vectors.Vector[FontAtlas] {
 	}()
 	return func() vectors.Vector[FontAtlas] {
 		result := C.wrap_ImGuiContext_GetFontAtlases(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewFontAtlasFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *FontAtlas { return NewFontAtlasFromC(data) })
 	}()
 }
 
@@ -22152,7 +22152,7 @@ func (self *Context) InputEventsQueue() vectors.Vector[InputEvent] {
 	}()
 	return func() vectors.Vector[InputEvent] {
 		result := C.wrap_ImGuiContext_GetInputEventsQueue(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewInputEventFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *InputEvent { return NewInputEventFromC(data) })
 	}()
 }
 
@@ -22164,7 +22164,7 @@ func (self *Context) InputEventsTrail() vectors.Vector[InputEvent] {
 	}()
 	return func() vectors.Vector[InputEvent] {
 		result := C.wrap_ImGuiContext_GetInputEventsTrail(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewInputEventFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *InputEvent { return NewInputEventFromC(data) })
 	}()
 }
 
@@ -22194,7 +22194,7 @@ func (self *Context) Windows() vectors.Vector[Window] {
 	}()
 	return func() vectors.Vector[Window] {
 		result := C.wrap_ImGuiContext_GetWindows(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewWindowFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Window { return NewWindowFromC(data) })
 	}()
 }
 
@@ -22206,7 +22206,7 @@ func (self *Context) WindowsFocusOrder() vectors.Vector[Window] {
 	}()
 	return func() vectors.Vector[Window] {
 		result := C.wrap_ImGuiContext_GetWindowsFocusOrder(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewWindowFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Window { return NewWindowFromC(data) })
 	}()
 }
 
@@ -22218,7 +22218,7 @@ func (self *Context) WindowsTempSortBuffer() vectors.Vector[Window] {
 	}()
 	return func() vectors.Vector[Window] {
 		result := C.wrap_ImGuiContext_GetWindowsTempSortBuffer(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewWindowFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Window { return NewWindowFromC(data) })
 	}()
 }
 
@@ -22230,7 +22230,7 @@ func (self *Context) CurrentWindowStack() vectors.Vector[WindowStackData] {
 	}()
 	return func() vectors.Vector[WindowStackData] {
 		result := C.wrap_ImGuiContext_GetCurrentWindowStack(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewWindowStackDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *WindowStackData { return NewWindowStackDataFromC(data) })
 	}()
 }
 
@@ -22928,7 +22928,7 @@ func (self *Context) ColorStack() vectors.Vector[ColorMod] {
 	}()
 	return func() vectors.Vector[ColorMod] {
 		result := C.wrap_ImGuiContext_GetColorStack(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewColorModFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *ColorMod { return NewColorModFromC(data) })
 	}()
 }
 
@@ -22940,7 +22940,7 @@ func (self *Context) StyleVarStack() vectors.Vector[StyleMod] {
 	}()
 	return func() vectors.Vector[StyleMod] {
 		result := C.wrap_ImGuiContext_GetStyleVarStack(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewStyleModFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *StyleMod { return NewStyleModFromC(data) })
 	}()
 }
 
@@ -22952,7 +22952,7 @@ func (self *Context) FontStack() vectors.Vector[FontStackData] {
 	}()
 	return func() vectors.Vector[FontStackData] {
 		result := C.wrap_ImGuiContext_GetFontStack(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewFontStackDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *FontStackData { return NewFontStackDataFromC(data) })
 	}()
 }
 
@@ -22964,7 +22964,7 @@ func (self *Context) FocusScopeStack() vectors.Vector[FocusScopeData] {
 	}()
 	return func() vectors.Vector[FocusScopeData] {
 		result := C.wrap_ImGuiContext_GetFocusScopeStack(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewFocusScopeDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *FocusScopeData { return NewFocusScopeDataFromC(data) })
 	}()
 }
 
@@ -22988,7 +22988,7 @@ func (self *Context) GroupStack() vectors.Vector[GroupData] {
 	}()
 	return func() vectors.Vector[GroupData] {
 		result := C.wrap_ImGuiContext_GetGroupStack(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewGroupDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *GroupData { return NewGroupDataFromC(data) })
 	}()
 }
 
@@ -23000,7 +23000,7 @@ func (self *Context) OpenPopupStack() vectors.Vector[PopupData] {
 	}()
 	return func() vectors.Vector[PopupData] {
 		result := C.wrap_ImGuiContext_GetOpenPopupStack(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewPopupDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *PopupData { return NewPopupDataFromC(data) })
 	}()
 }
 
@@ -23012,7 +23012,7 @@ func (self *Context) BeginPopupStack() vectors.Vector[PopupData] {
 	}()
 	return func() vectors.Vector[PopupData] {
 		result := C.wrap_ImGuiContext_GetBeginPopupStack(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewPopupDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *PopupData { return NewPopupDataFromC(data) })
 	}()
 }
 
@@ -23024,7 +23024,7 @@ func (self *Context) TreeNodeStack() vectors.Vector[TreeNodeStackData] {
 	}()
 	return func() vectors.Vector[TreeNodeStackData] {
 		result := C.wrap_ImGuiContext_GetTreeNodeStack(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTreeNodeStackDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TreeNodeStackData { return NewTreeNodeStackDataFromC(data) })
 	}()
 }
 
@@ -23036,7 +23036,7 @@ func (self *Context) Viewports() vectors.Vector[ViewportP] {
 	}()
 	return func() vectors.Vector[ViewportP] {
 		result := C.wrap_ImGuiContext_GetViewports(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewViewportPFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *ViewportP { return NewViewportPFromC(data) })
 	}()
 }
 
@@ -23263,7 +23263,7 @@ func (self *Context) NavFocusRoute() vectors.Vector[FocusScopeData] {
 	}()
 	return func() vectors.Vector[FocusScopeData] {
 		result := C.wrap_ImGuiContext_GetNavFocusRoute(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewFocusScopeDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *FocusScopeData { return NewFocusScopeDataFromC(data) })
 	}()
 }
 
@@ -23995,7 +23995,7 @@ func (self *Context) ClipperTempData() vectors.Vector[ListClipperData] {
 	}()
 	return func() vectors.Vector[ListClipperData] {
 		result := C.wrap_ImGuiContext_GetClipperTempData(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewListClipperDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *ListClipperData { return NewListClipperDataFromC(data) })
 	}()
 }
 
@@ -24036,7 +24036,7 @@ func (self *Context) TablesTempData() vectors.Vector[TableTempData] {
 	}()
 	return func() vectors.Vector[TableTempData] {
 		result := C.wrap_ImGuiContext_GetTablesTempData(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTableTempDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TableTempData { return NewTableTempDataFromC(data) })
 	}()
 }
 
@@ -24060,7 +24060,7 @@ func (self *Context) DrawChannelsTempMergeBuffer() vectors.Vector[DrawChannel] {
 	}()
 	return func() vectors.Vector[DrawChannel] {
 		result := C.wrap_ImGuiContext_GetDrawChannelsTempMergeBuffer(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewDrawChannelFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *DrawChannel { return NewDrawChannelFromC(data) })
 	}()
 }
 
@@ -24081,7 +24081,7 @@ func (self *Context) CurrentTabBarStack() vectors.Vector[PtrOrIndex] {
 	}()
 	return func() vectors.Vector[PtrOrIndex] {
 		result := C.wrap_ImGuiContext_GetCurrentTabBarStack(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewPtrOrIndexFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *PtrOrIndex { return NewPtrOrIndexFromC(data) })
 	}()
 }
 
@@ -24093,7 +24093,7 @@ func (self *Context) ShrinkWidthBuffer() vectors.Vector[ShrinkWidthItem] {
 	}()
 	return func() vectors.Vector[ShrinkWidthItem] {
 		result := C.wrap_ImGuiContext_GetShrinkWidthBuffer(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewShrinkWidthItemFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *ShrinkWidthItem { return NewShrinkWidthItemFromC(data) })
 	}()
 }
 
@@ -24134,7 +24134,7 @@ func (self *Context) MultiSelectTempData() vectors.Vector[MultiSelectTempData] {
 	}()
 	return func() vectors.Vector[MultiSelectTempData] {
 		result := C.wrap_ImGuiContext_GetMultiSelectTempData(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewMultiSelectTempDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *MultiSelectTempData { return NewMultiSelectTempDataFromC(data) })
 	}()
 }
 
@@ -24600,7 +24600,7 @@ func (self *Context) UserTextures() vectors.Vector[TextureData] {
 	}()
 	return func() vectors.Vector[TextureData] {
 		result := C.wrap_ImGuiContext_GetUserTextures(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTextureDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TextureData { return NewTextureDataFromC(data) })
 	}()
 }
 
@@ -24663,7 +24663,7 @@ func (self *Context) SettingsHandlers() vectors.Vector[SettingsHandler] {
 	}()
 	return func() vectors.Vector[SettingsHandler] {
 		result := C.wrap_ImGuiContext_GetSettingsHandlers(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewSettingsHandlerFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *SettingsHandler { return NewSettingsHandlerFromC(data) })
 	}()
 }
 
@@ -24675,7 +24675,7 @@ func (self *Context) Hooks() vectors.Vector[ContextHook] {
 	}()
 	return func() vectors.Vector[ContextHook] {
 		result := C.wrap_ImGuiContext_GetHooks(internal.ReinterpretCast[*C.ImGuiContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewContextHookFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *ContextHook { return NewContextHookFromC(data) })
 	}()
 }
 
@@ -25674,7 +25674,7 @@ func (self *DebugItemPathQuery) Results() vectors.Vector[StackLevelInfo] {
 	}()
 	return func() vectors.Vector[StackLevelInfo] {
 		result := C.wrap_ImGuiDebugItemPathQuery_GetResults(internal.ReinterpretCast[*C.ImGuiDebugItemPathQuery](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewStackLevelInfoFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *StackLevelInfo { return NewStackLevelInfoFromC(data) })
 	}()
 }
 
@@ -25761,7 +25761,7 @@ func (self *DockContext) Requests() vectors.Vector[DockRequest] {
 	}()
 	return func() vectors.Vector[DockRequest] {
 		result := C.wrap_ImGuiDockContext_GetRequests(internal.ReinterpretCast[*C.ImGuiDockContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewDockRequestFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), 0, func(data unsafe.Pointer) *DockRequest { return NewDockRequestFromC(data) })
 	}()
 }
 
@@ -25773,7 +25773,7 @@ func (self *DockContext) NodesSettings() vectors.Vector[DockNodeSettings] {
 	}()
 	return func() vectors.Vector[DockNodeSettings] {
 		result := C.wrap_ImGuiDockContext_GetNodesSettings(internal.ReinterpretCast[*C.ImGuiDockContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewDockNodeSettingsFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), 0, func(data unsafe.Pointer) *DockNodeSettings { return NewDockNodeSettingsFromC(data) })
 	}()
 }
 
@@ -26150,7 +26150,7 @@ func (self *DockNode) Windows() vectors.Vector[Window] {
 	}()
 	return func() vectors.Vector[Window] {
 		result := C.wrap_ImGuiDockNode_GetWindows(internal.ReinterpretCast[*C.ImGuiDockNode](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewWindowFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Window { return NewWindowFromC(data) })
 	}()
 }
 
@@ -30292,7 +30292,7 @@ func (self *KeyRoutingTable) Entries() vectors.Vector[KeyRoutingData] {
 	}()
 	return func() vectors.Vector[KeyRoutingData] {
 		result := C.wrap_ImGuiKeyRoutingTable_GetEntries(internal.ReinterpretCast[*C.ImGuiKeyRoutingTable](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewKeyRoutingDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *KeyRoutingData { return NewKeyRoutingDataFromC(data) })
 	}()
 }
 
@@ -30304,7 +30304,7 @@ func (self *KeyRoutingTable) EntriesNext() vectors.Vector[KeyRoutingData] {
 	}()
 	return func() vectors.Vector[KeyRoutingData] {
 		result := C.wrap_ImGuiKeyRoutingTable_GetEntriesNext(internal.ReinterpretCast[*C.ImGuiKeyRoutingTable](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewKeyRoutingDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *KeyRoutingData { return NewKeyRoutingDataFromC(data) })
 	}()
 }
 
@@ -30684,7 +30684,7 @@ func (self *ListClipperData) Ranges() vectors.Vector[ListClipperRange] {
 	}()
 	return func() vectors.Vector[ListClipperRange] {
 		result := C.wrap_ImGuiListClipperData_GetRanges(internal.ReinterpretCast[*C.ImGuiListClipperData](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewListClipperRangeFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *ListClipperRange { return NewListClipperRangeFromC(data) })
 	}()
 }
 
@@ -31247,7 +31247,7 @@ func (self *MultiSelectIO) Requests() vectors.Vector[SelectionRequest] {
 	}()
 	return func() vectors.Vector[SelectionRequest] {
 		result := C.wrap_ImGuiMultiSelectIO_GetRequests(internal.ReinterpretCast[*C.ImGuiMultiSelectIO](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewSelectionRequestFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *SelectionRequest { return NewSelectionRequestFromC(data) })
 	}()
 }
 
@@ -32763,7 +32763,7 @@ func (self *OldColumns) Columns() vectors.Vector[OldColumnData] {
 	}()
 	return func() vectors.Vector[OldColumnData] {
 		result := C.wrap_ImGuiOldColumns_GetColumns(internal.ReinterpretCast[*C.ImGuiOldColumns](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewOldColumnDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *OldColumnData { return NewOldColumnDataFromC(data) })
 	}()
 }
 
@@ -33182,7 +33182,7 @@ func (self *PlatformIO) Monitors() vectors.Vector[PlatformMonitor] {
 	}()
 	return func() vectors.Vector[PlatformMonitor] {
 		result := C.wrap_ImGuiPlatformIO_GetMonitors(internal.ReinterpretCast[*C.ImGuiPlatformIO](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewPlatformMonitorFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *PlatformMonitor { return NewPlatformMonitorFromC(data) })
 	}()
 }
 
@@ -33194,7 +33194,7 @@ func (self *PlatformIO) Textures() vectors.Vector[TextureData] {
 	}()
 	return func() vectors.Vector[TextureData] {
 		result := C.wrap_ImGuiPlatformIO_GetTextures(internal.ReinterpretCast[*C.ImGuiPlatformIO](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTextureDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TextureData { return NewTextureDataFromC(data) })
 	}()
 }
 
@@ -33206,7 +33206,7 @@ func (self *PlatformIO) Viewports() vectors.Vector[Viewport] {
 	}()
 	return func() vectors.Vector[Viewport] {
 		result := C.wrap_ImGuiPlatformIO_GetViewports(internal.ReinterpretCast[*C.ImGuiPlatformIO](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewViewportFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Viewport { return NewViewportFromC(data) })
 	}()
 }
 
@@ -34114,7 +34114,7 @@ func (self *Storage) Data() vectors.Vector[StoragePair] {
 	}()
 	return func() vectors.Vector[StoragePair] {
 		result := C.wrap_ImGuiStorage_GetData(internal.ReinterpretCast[*C.ImGuiStorage](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewStoragePairFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *StoragePair { return NewStoragePairFromC(data) })
 	}()
 }
 
@@ -35695,7 +35695,7 @@ func (self *TabBar) Tabs() vectors.Vector[TabItem] {
 	}()
 	return func() vectors.Vector[TabItem] {
 		result := C.wrap_ImGuiTabBar_GetTabs(internal.ReinterpretCast[*C.ImGuiTabBar](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTabItemFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TabItem { return NewTabItemFromC(data) })
 	}()
 }
 
@@ -37604,7 +37604,7 @@ func (self *Table) InstanceDataExtra() vectors.Vector[TableInstanceData] {
 	}()
 	return func() vectors.Vector[TableInstanceData] {
 		result := C.wrap_ImGuiTable_GetInstanceDataExtra(internal.ReinterpretCast[*C.ImGuiTable](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTableInstanceDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TableInstanceData { return NewTableInstanceDataFromC(data) })
 	}()
 }
 
@@ -37627,7 +37627,7 @@ func (self *Table) SortSpecsMulti() vectors.Vector[TableColumnSortSpecs] {
 	}()
 	return func() vectors.Vector[TableColumnSortSpecs] {
 		result := C.wrap_ImGuiTable_GetSortSpecsMulti(internal.ReinterpretCast[*C.ImGuiTable](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTableColumnSortSpecsFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TableColumnSortSpecs { return NewTableColumnSortSpecsFromC(data) })
 	}()
 }
 
@@ -39799,7 +39799,7 @@ func (self *TableTempData) AngledHeadersRequests() vectors.Vector[TableHeaderDat
 	}()
 	return func() vectors.Vector[TableHeaderData] {
 		result := C.wrap_ImGuiTableTempData_GetAngledHeadersRequests(internal.ReinterpretCast[*C.ImGuiTableTempData](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTableHeaderDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TableHeaderData { return NewTableHeaderDataFromC(data) })
 	}()
 }
 
@@ -39811,7 +39811,7 @@ func (self *TableTempData) ReconcileColumnsRequests() vectors.Vector[TableReconc
 	}()
 	return func() vectors.Vector[TableReconcileColumnData] {
 		result := C.wrap_ImGuiTableTempData_GetReconcileColumnsRequests(internal.ReinterpretCast[*C.ImGuiTableTempData](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTableReconcileColumnDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TableReconcileColumnData { return NewTableReconcileColumnDataFromC(data) })
 	}()
 }
 
@@ -40022,7 +40022,7 @@ func (self *TextFilter) Filters() vectors.Vector[TextRange] {
 	}()
 	return func() vectors.Vector[TextRange] {
 		result := C.wrap_ImGuiTextFilter_GetFilters(internal.ReinterpretCast[*C.ImGuiTextFilter](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTextRangeFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TextRange { return NewTextRangeFromC(data) })
 	}()
 }
 
@@ -42909,7 +42909,7 @@ func (self *Window) ColumnsStorage() vectors.Vector[OldColumns] {
 	}()
 	return func() vectors.Vector[OldColumns] {
 		result := C.wrap_ImGuiWindow_GetColumnsStorage(internal.ReinterpretCast[*C.ImGuiWindow](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewOldColumnsFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *OldColumns { return NewOldColumnsFromC(data) })
 	}()
 }
 
@@ -44245,7 +44245,7 @@ func (self *WindowTempData) ChildWindows() vectors.Vector[Window] {
 	}()
 	return func() vectors.Vector[Window] {
 		result := C.wrap_ImGuiWindowTempData_GetChildWindows(internal.ReinterpretCast[*C.ImGuiWindowTempData](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewWindowFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Window { return NewWindowFromC(data) })
 	}()
 }
 
@@ -44599,7 +44599,7 @@ func (self *TextureData) Updates() vectors.Vector[TextureRect] {
 	}()
 	return func() vectors.Vector[TextureRect] {
 		result := C.wrap_ImTextureData_GetUpdates(internal.ReinterpretCast[*C.ImTextureData](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTextureRectFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *TextureRect { return NewTextureRectFromC(data) })
 	}()
 }
 

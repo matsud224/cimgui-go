@@ -11848,7 +11848,7 @@ func (self *AnnotationCollection) Annotations() vectors.Vector[Annotation] {
 	}()
 	return func() vectors.Vector[Annotation] {
 		result := C.wrap_ImPlotAnnotationCollection_GetAnnotations(internal.ReinterpretCast[*C.ImPlotAnnotationCollection](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewAnnotationFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Annotation { return NewAnnotationFromC(data) })
 	}()
 }
 
@@ -13243,7 +13243,7 @@ func (self *Context) ColorModifiers() vectors.Vector[imgui.ColorMod] {
 	}()
 	return func() vectors.Vector[imgui.ColorMod] {
 		result := C.wrap_ImPlotContext_GetColorModifiers(internal.ReinterpretCast[*C.ImPlotContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, imgui.NewColorModFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *imgui.ColorMod { return imgui.NewColorModFromC(data) })
 	}()
 }
 
@@ -13255,7 +13255,7 @@ func (self *Context) StyleModifiers() vectors.Vector[imgui.StyleMod] {
 	}()
 	return func() vectors.Vector[imgui.StyleMod] {
 		result := C.wrap_ImPlotContext_GetStyleModifiers(internal.ReinterpretCast[*C.ImPlotContext](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, imgui.NewStyleModFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *imgui.StyleMod { return imgui.NewStyleModFromC(data) })
 	}()
 }
 
@@ -15983,7 +15983,7 @@ func (self *Subplot) RowAlignmentData() vectors.Vector[AlignmentData] {
 	}()
 	return func() vectors.Vector[AlignmentData] {
 		result := C.wrap_ImPlotSubplot_GetRowAlignmentData(internal.ReinterpretCast[*C.ImPlotSubplot](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewAlignmentDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *AlignmentData { return NewAlignmentDataFromC(data) })
 	}()
 }
 
@@ -15995,7 +15995,7 @@ func (self *Subplot) ColAlignmentData() vectors.Vector[AlignmentData] {
 	}()
 	return func() vectors.Vector[AlignmentData] {
 		result := C.wrap_ImPlotSubplot_GetColAlignmentData(internal.ReinterpretCast[*C.ImPlotSubplot](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewAlignmentDataFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *AlignmentData { return NewAlignmentDataFromC(data) })
 	}()
 }
 
@@ -16031,7 +16031,7 @@ func (self *Subplot) RowLinkData() vectors.Vector[Range] {
 	}()
 	return func() vectors.Vector[Range] {
 		result := C.wrap_ImPlotSubplot_GetRowLinkData(internal.ReinterpretCast[*C.ImPlotSubplot](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewRangeFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Range { return NewRangeFromC(data) })
 	}()
 }
 
@@ -16043,7 +16043,7 @@ func (self *Subplot) ColLinkData() vectors.Vector[Range] {
 	}()
 	return func() vectors.Vector[Range] {
 		result := C.wrap_ImPlotSubplot_GetColLinkData(internal.ReinterpretCast[*C.ImPlotSubplot](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewRangeFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Range { return NewRangeFromC(data) })
 	}()
 }
 
@@ -16193,7 +16193,7 @@ func (self *TagCollection) Tags() vectors.Vector[Tag] {
 	}()
 	return func() vectors.Vector[Tag] {
 		result := C.wrap_ImPlotTagCollection_GetTags(internal.ReinterpretCast[*C.ImPlotTagCollection](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTagFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Tag { return NewTagFromC(data) })
 	}()
 }
 
@@ -16389,7 +16389,7 @@ func (self *Ticker) Ticks() vectors.Vector[Tick] {
 	}()
 	return func() vectors.Vector[Tick] {
 		result := C.wrap_ImPlotTicker_GetTicks(internal.ReinterpretCast[*C.ImPlotTicker](selfArg))
-		return vectors.NewVectorFromC(result.Size, result.Capacity, NewTickFromC(result.Data))
+		return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), unsafe.Sizeof(*result.Data), func(data unsafe.Pointer) *Tick { return NewTickFromC(data) })
 	}()
 }
 
