@@ -10,9 +10,10 @@ import (
 
 // Wrapper for return value
 type returnWrapper struct {
-	returnType GoIdentifier
-	returnStmt string
-	CType      GoIdentifier
+	returnType    GoIdentifier
+	returnStmt    string
+	CType         GoIdentifier
+	directPointer bool
 }
 
 func getReturnWrapper(
@@ -20,12 +21,12 @@ func getReturnWrapper(
 	context *Context,
 ) (returnWrapper, error) {
 	returnWrapperMap := map[CIdentifier]returnWrapper{
-		"bool":            {"bool", "%s == C.bool(true)", "C.bool"},
+		"bool":            {"bool", "%s == C.bool(true)", "C.bool", false},
 		"bool*":           simplePtrR("bool", "C.bool"),
 		"char":            simpleR("rune", "C.char"),
-		"char*":           {"string", "C.GoString(%s)", "*C.char"},
+		"char*":           {"string", "C.GoString(%s)", "*C.char", false},
 		"unsigned char":   simpleR("uint", "C.char"),
-		"unsigned char*":  {"*uint", "(*uint)(unsafe.Pointer(%s))", "C.uchar"}, // NOTE: This should work but I'm not 100% sure
+		"unsigned char*":  {"*uint", "(*uint)(unsafe.Pointer(%s))", "C.uchar", true}, // NOTE: This should work but I'm not 100% sure
 		"float":           simpleR("float32", "C.float"),
 		"float*":          simplePtrR("float32", "C.float"),
 		"double":          simpleR("float64", "C.double"),
@@ -50,7 +51,9 @@ func getReturnWrapper(
 
 	// import preset
 	for k, v := range context.preset.SimpleTypes {
-		returnWrapperMap[k] = simpleR("("+prefixGoPackage(v[0], v[2], context)+")", v[1])
+		wrapper := simpleR("("+prefixGoPackage(v[0], v[2], context)+")", v[1])
+		wrapper.directPointer = HasSuffix(k, "*")
+		returnWrapperMap[k] = wrapper
 	}
 
 	for k, v := range context.preset.SimplePtrTypes {
@@ -104,9 +107,10 @@ func getReturnWrapper(
 		goType := prefixGoPackage(pureType.renameGoIdentifier(context), srcPackage, context)
 		if isPointer {
 			return returnWrapper{
-				returnType: "*" + goType,
-				returnStmt: fmt.Sprintf("(*%s)(%%s)", goType),
-				CType:      GoIdentifier(fmt.Sprintf("*C.%s", TrimSuffix(pureType, "*"))),
+				returnType:    "*" + goType,
+				returnStmt:    fmt.Sprintf("(*%s)(%%s)", goType),
+				CType:         GoIdentifier(fmt.Sprintf("*C.%s", TrimSuffix(pureType, "*"))),
+				directPointer: true,
 			}, nil
 		} else {
 			return returnWrapper{
@@ -122,9 +126,12 @@ func getReturnWrapper(
 			pureType = TrimSuffix(pureType, "Ptr")
 		}
 
+		elementType := pureType
+		hasStructDefinition := context.refStructNames[elementType]
 		for _, st := range context.structs {
 			if st.Name == pureType {
 				pureType = st.podName(context)
+				hasStructDefinition = true
 				break
 			}
 		}
@@ -141,25 +148,43 @@ func getReturnWrapper(
 			rw = simplePtrR("int8", "C.char")
 		}
 
+		goType := Replace(rw.returnType, "*", "", 1)
+		data := "data"
 		if isPointer {
+			data = "*(*unsafe.Pointer)(data)"
+		}
+		convert := fmt.Sprintf("func(data unsafe.Pointer) *%s { return %s }", goType, fmt.Sprintf(rw.returnStmt, data))
+		if rw.directPointer && !isPointer {
 			return returnWrapper{
-				returnType: GoIdentifier(fmt.Sprintf("vectors.Vector[%s]", Replace(rw.returnType, "*", "", 1))),
-				returnStmt: fmt.Sprintf("func() vectors.Vector[%s] {result := %%[1]s; return vectors.NewVectorFromC(result.Size, result.Capacity, %s)}()", Replace(rw.returnType, "*", "", 1), fmt.Sprintf(rw.returnStmt, "*result.Data")),
-				CType:      GoIdentifier(fmt.Sprintf("*C.%s", pureType)),
-			}, nil
-		} else {
-			return returnWrapper{
-				returnType: GoIdentifier(fmt.Sprintf("vectors.Vector[%s]", Replace(rw.returnType, "*", "", 1))),
-				returnStmt: fmt.Sprintf("func() vectors.Vector[%s] {result := %%[1]s; return vectors.NewVectorFromC(result.Size, result.Capacity, %s)}()", Replace(rw.returnType, "*", "", 1), fmt.Sprintf(rw.returnStmt, "result.Data")),
+				returnType: GoIdentifier(fmt.Sprintf("vectors.Vector[%s]", goType)),
+				returnStmt: fmt.Sprintf("func() vectors.Vector[%s] {result := %%[1]s; return vectors.NewVectorFromC(result.Size, result.Capacity, %s)}()", goType, fmt.Sprintf(rw.returnStmt, "result.Data")),
 				CType:      GoIdentifier(fmt.Sprintf("*C.%s", pureType)),
 			}, nil
 		}
+
+		elementSize := "unsafe.Sizeof(*result.Data)"
+		if isPointer {
+			elementSize = "unsafe.Sizeof(uintptr(0))"
+		} else if typedef, ok := context.typedefs.data[elementType]; ok && HasPrefix(typedef, "struct ") && !hasStructDefinition {
+			elementSize = "0"
+		}
+
+		return returnWrapper{
+			returnType: GoIdentifier(fmt.Sprintf("vectors.Vector[%s]", goType)),
+			returnStmt: fmt.Sprintf("func() vectors.Vector[%s] {result := %%[1]s; return vectors.NewVectorFromCWithConverter(result.Size, result.Capacity, unsafe.Pointer(result.Data), %s, %s)}()", goType, elementSize, convert),
+			CType:      GoIdentifier(fmt.Sprintf("*C.%s", pureType)),
+		}, nil
 	case HasSuffix(t, "*") && isStruct && !shouldSkipStruct:
 		goType := prefixGoPackage("*"+TrimSuffix(pureType, "*").renameGoIdentifier(context), srcPackage, context)
+		directPointer := false
+		if typedef, ok := context.typedefs.data[pureType]; ok {
+			directPointer = !HasPrefix(typedef, "struct ") && !IsTemplateTypedef(typedef)
+		}
 		return returnWrapper{
-			returnType: goType,
-			returnStmt: string(prefixGoPackage(GoIdentifier(fmt.Sprintf("New%sFromC(%%s)", TrimSuffix(pureType, "*").renameGoIdentifier(context))), srcPackage, context)),
-			CType:      GoIdentifier(fmt.Sprintf("*C.%s", TrimSuffix(pureType, "*"))),
+			returnType:    goType,
+			returnStmt:    string(prefixGoPackage(GoIdentifier(fmt.Sprintf("New%sFromC(%%s)", TrimSuffix(pureType, "*").renameGoIdentifier(context))), srcPackage, context)),
+			CType:         GoIdentifier(fmt.Sprintf("*C.%s", TrimSuffix(pureType, "*"))),
+			directPointer: directPointer,
 		}, nil
 	case isArray:
 		typeCount := Split(t, "[")
@@ -221,9 +246,10 @@ func simpleR(goType GoIdentifier, cType GoIdentifier) returnWrapper {
 
 func simplePtrR(goType, cType GoIdentifier) returnWrapper {
 	return returnWrapper{
-		returnType: GoIdentifier(fmt.Sprintf("*%s", goType)),
-		returnStmt: fmt.Sprintf("(*%s)(%s)", goType, "%s"),
-		CType:      GoIdentifier(fmt.Sprintf("*%s", cType)),
+		returnType:    GoIdentifier(fmt.Sprintf("*%s", goType)),
+		returnStmt:    fmt.Sprintf("(*%s)(%s)", goType, "%s"),
+		CType:         GoIdentifier(fmt.Sprintf("*%s", cType)),
+		directPointer: true,
 	}
 }
 
