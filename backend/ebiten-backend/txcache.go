@@ -21,6 +21,7 @@ type TextureCache interface {
 
 type textureCache struct {
 	startIndex int
+	nextID     int
 	cache      map[imgui.TextureID]*ebiten.Image
 	cacheGame  map[imgui.TextureID]ebiten.Game
 	dfilter    ebiten.Filter
@@ -29,7 +30,10 @@ type textureCache struct {
 var _ TextureCache = (*textureCache)(nil)
 
 func (c *textureCache) NextId() int {
-	return len(c.cache) + c.startIndex
+	id := c.nextID + c.startIndex
+	c.nextID++
+
+	return id
 }
 
 func (c *textureCache) UpdateTexture(tex imgui.TextureData) {
@@ -43,10 +47,14 @@ func (c *textureCache) UpdateTexture(tex imgui.TextureData) {
 		tex.SetTexID(newID)
 		tex.SetStatus(imgui.TextureStatusOK)
 	case imgui.TextureStatusWantDestroy:
-		c.RemoveTexture(tex.TexID())
+		id := tex.TexID()
+		c.RemoveTexture(id)
+		tex.SetTexID(imgui.TextureID(0))
+		tex.SetStatus(imgui.TextureStatusDestroyed)
 	case imgui.TextureStatusWantUpdates:
 		texImage := getTexture(unsafe.Pointer(tex.Pixels()), tex.Width(), tex.Height())
 		c.SetTexture(tex.TexID(), texImage)
+		tex.SetStatus(imgui.TextureStatusOK)
 	default:
 		log.Panicf("Unknown texture status: %v", tex.Status())
 	}
