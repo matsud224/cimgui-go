@@ -169,20 +169,21 @@ func getIndices(ibuf unsafe.Pointer, iblen, isize int) []uint16 {
 func Render(target *ebiten.Image, drawData *imgui.DrawData, txcache TextureCache,
 	dfilter ebiten.Filter,
 ) {
-	render(target, nil, drawData, txcache, dfilter)
+	render(target, false, nil, drawData, txcache, dfilter)
 }
 
 // RenderMasked renders the ImGui drawData into the target *ebiten.Image
 func RenderMasked(target *ebiten.Image, mask *ebiten.Image, drawData *imgui.DrawData,
 	txcache TextureCache, dfilter ebiten.Filter,
 ) {
-	render(target, mask, drawData, txcache, dfilter)
+	render(target, false, mask, drawData, txcache, dfilter)
 }
 
-func render(target *ebiten.Image, mask *ebiten.Image, drawData *imgui.DrawData,
+func render(target *ebiten.Image, clipToTarget bool, mask *ebiten.Image, drawData *imgui.DrawData,
 	txcache TextureCache, dfilter ebiten.Filter,
 ) {
-	targetSize := target.Bounds().Size()
+	bounds := target.Bounds()
+	targetSize := bounds.Size()
 	if !drawData.Valid() {
 		return
 	}
@@ -227,7 +228,18 @@ func render(target *ebiten.Image, mask *ebiten.Image, drawData *imgui.DrawData,
 				texid := texRef.TexID()
 				tx := txcache.GetTexture(texid)
 				vmultiply(vertices, vbuf, tx.Bounds().Min, tx.Bounds().Max)
-				if mask == nil ||
+				if clipToTarget {
+					// Drawing into a subimage clips in the original target coordinates.
+					rect := drawClipBounds(clipRect, bounds)
+					if rect.Empty() {
+						continue
+					}
+					destination := target
+					if rect != bounds {
+						destination = target.SubImage(rect).(*ebiten.Image)
+					}
+					destination.DrawTriangles(vbuf, indices[idxOffset:idxOffset+ecount], tx, opt)
+				} else if mask == nil ||
 					(clipRect.X == 0 &&
 						clipRect.Y == 0 &&
 						clipRect.Z == float32(targetSize.X) &&
@@ -249,4 +261,11 @@ func render(target *ebiten.Image, mask *ebiten.Image, drawData *imgui.DrawData,
 			}
 		}
 	}
+}
+
+func drawClipBounds(clip imgui.Vec4, bounds image.Rectangle) image.Rectangle {
+	return image.Rectangle{
+		Min: image.Pt(int(clip.X), int(clip.Y)),
+		Max: image.Pt(int(clip.Z), int(clip.W)),
+	}.Intersect(bounds)
 }

@@ -48,7 +48,6 @@ type EbitenBackend struct {
 	}
 	debug       bool // if true render some extra debug info
 	clipMask    bool // https://github.com/ocornut/imgui/issues/7372
-	lmask       *ebiten.Image
 	transparent bool
 
 	syncInputs         bool
@@ -186,12 +185,12 @@ func (e *EbitenBackend) EndFrame() {
 	}
 }
 
-// SetClipMask sets if clipmask is enabled or not. This is usually called for debugging purposes.
+// SetClipMask enables or disables clipping to the ImGui draw commands' clip rectangles.
 func (e *EbitenBackend) SetClipMask(value bool) {
 	e.clipMask = value
 }
 
-// ClipMask returns if clipmask is enabled or not.
+// ClipMask reports whether clipping to the ImGui draw commands' clip rectangles is enabled.
 func (e *EbitenBackend) ClipMask() bool {
 	return e.clipMask
 }

@@ -37,22 +37,7 @@ func (e *EbitenBackend) Draw(screen *ebiten.Image) {
 	}
 
 	imgui.Render()
-	if e.clipMask {
-		if e.lmask == nil {
-			w, h := screen.Size()
-			e.lmask = ebiten.NewImage(w, h)
-		} else {
-			w1, h1 := screen.Size()
-			w2, h2 := e.lmask.Size()
-			if w1 != w2 || h1 != h2 {
-				e.lmask.Dispose()
-				e.lmask = ebiten.NewImage(w1, h1)
-			}
-		}
-		RenderMasked(screen, e.lmask, imgui.CurrentDrawData(), e.cache, e.filter)
-	} else {
-		Render(screen, imgui.CurrentDrawData(), e.cache, e.filter)
-	}
+	render(screen, e.clipMask, nil, imgui.CurrentDrawData(), e.cache, e.filter)
 
 	// render texture cache game textures
 	e.cache.ForEachGame(func(is imgui.TextureID, game ebiten.Game, target *ebiten.Image) {
